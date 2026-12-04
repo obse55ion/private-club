@@ -1,6 +1,7 @@
 package com.example.private_club.mapper;
 
 import com.example.private_club.dto.GuestDto;
+import com.example.private_club.dto.UpdateGuestRequest;
 import com.example.private_club.entity.Guest;
 import org.springframework.stereotype.Component;
 
