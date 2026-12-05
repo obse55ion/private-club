@@ -3,7 +3,6 @@ package com.example.private_club.controller;
 import com.example.private_club.dto.CreateGuestRequest;
 import com.example.private_club.dto.GuestDto;
 import com.example.private_club.dto.UpdateGuestRequest;
-import com.example.private_club.entity.Guest;
 import com.example.private_club.service.GuestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -16,7 +15,7 @@ public class GuestController {
     private final GuestService guestService;
 
 
-    @DeleteMapping
+    @DeleteMapping("/{id}")
     public void deleteGuest(@PathVariable Long id){
         guestService.deleteGuest(id);
     }
@@ -27,15 +26,14 @@ public class GuestController {
 
     }
 
-    @PutMapping
+    @PutMapping("/{id}")
     public GuestDto updateGuest(@PathVariable Long id, @RequestBody UpdateGuestRequest updateGuestRequest){
         return guestService.updateGuest(id, updateGuestRequest);
     }
 
-    @GetMapping
+    @GetMapping("/{id}")
     public GuestDto getGuest(@PathVariable Long id){
         return guestService.findById(id);
     }
-
 
 }

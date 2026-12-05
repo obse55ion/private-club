@@ -11,9 +11,11 @@ import java.util.UUID;
 @Repository
 public interface QRcodeRepository extends JpaRepository<QRcode, UUID> {
 
-    Optional<QRcode> findByIdAndActive(UUID id, boolean isActive);
+    Optional<QRcode> findByIdAndActive(UUID id, boolean active);
 
-    List<QRcode> findAllByGuestId(Long id);
+    List<QRcode> findAllByGuestId(Long guestId);
+
+    Optional<QRcode> findByGuestIdAndActive(Long guestId, boolean active);
 
 
 

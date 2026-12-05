@@ -21,14 +21,12 @@ public class GuestService {
     private final GuestMapper guestMapper;
 
 
-    @Transactional
     public GuestDto findById(Long id) {
         Guest guest = new Guest();
         return guestMapper.toDto(guest);
     }
 
 
-    @Transactional
     public GuestDto create(CreateGuestRequest request) {
         Guest guest = new Guest();
         guest.setName(request.name());
@@ -46,6 +44,7 @@ public class GuestService {
         Guest updatedGuest = guestRepository.save(guest);
         return guestMapper.toDto(updatedGuest);
     }
+
 
     public void deleteGuest(Long id) {
         guestRepository.deleteById(id);
