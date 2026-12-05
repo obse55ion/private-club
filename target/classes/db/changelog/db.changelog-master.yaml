@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-tables
+      author: developer
+      changes:
+        - sqlFile:
+            path: changes/001-create-tables.sql
+            relativeToChangelogFile: true
+            splitStatements: true

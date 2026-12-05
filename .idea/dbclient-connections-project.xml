@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DbClientProjectConnectionStore">
+    <option name="connections">
+      <list>
+        <ConnectionEntry>
+          <option name="advanced">
+            <AdvancedOptions>
+              <option name="keepAliveIntervalSec" value="0" />
+            </AdvancedOptions>
+          </option>
+          <option name="connectionMode" value="URL" />
+          <option name="createdAt" value="1796504308827" />
+          <option name="jdbcUrlOverride" value="jdbc:postgresql://localhost:5432/private_club" />
+          <option name="ssh">
+            <SshConfig />
+          </option>
+          <option name="ssl">
+            <SslConfig />
+          </option>
+          <option name="id" value="fd2b96b8-d4d4-4c54-8a49-c6d969f68b76" />
+          <option name="name" value="New Connection" />
+          <option name="databaseId" value="postgres" />
+          <option name="port" value="5432" />
+          <option name="username" value="club_user" />
+        </ConnectionEntry>
+        <ConnectionEntry>
+          <option name="advanced">
+            <AdvancedOptions>
+              <option name="keepAliveIntervalSec" value="0" />
+            </AdvancedOptions>
+          </option>
+          <option name="connectionMode" value="URL" />
+          <option name="createdAt" value="1796504341825" />
+          <option name="ssh">
+            <SshConfig />
+          </option>
+          <option name="ssl">
+            <SslConfig />
+          </option>
+          <option name="id" value="f5255f76-4362-4a79-8d53-e59561bc07f3" />
+          <option name="name" value="private_club" />
+          <option name="databaseId" value="postgres" />
+          <option name="port" value="5432" />
+          <option name="username" value="club_user" />
+          <option name="database" value="private_club" />
+        </ConnectionEntry>
+      </list>
+    </option>
+  </component>
+</project>

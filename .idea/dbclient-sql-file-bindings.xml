@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DbClientSqlFileBindings">
+    <bindings>
+      <Binding>
+        <option name="connectionId" value="f5255f76-4362-4a79-8d53-e59561bc07f3" />
+        <option name="database" value="private_club" />
+        <option name="schema" value="public" />
+        <option name="url" value="file://$PROJECT_DIR$/src/main/resources/db/changelog/changes/001-create-tables.sql" />
+      </Binding>
+    </bindings>
+  </component>
+</project>
