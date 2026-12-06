@@ -1,8 +1,7 @@
 package com.example.private_club.service;
 
-import com.example.private_club.dto.AccessDto;
-import com.example.private_club.dto.GuestDto;
-import com.example.private_club.dto.QRcodeDto;
+import com.example.private_club.dto.qr.AccessDto;
+import com.example.private_club.dto.qr.QRcodeDto;
 import com.example.private_club.entity.Guest;
 import com.example.private_club.entity.QRcode;
 import com.example.private_club.mapper.QRcodeMapper;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -27,10 +25,9 @@ public class QRcodeService {
 
 
     @Transactional
-    public QRcodeDto createQR(Long guestId){
+    public QRcodeDto createQR(Long guestId) {
         Guest guest = guestRepository.findById(guestId)
                 .orElseThrow(() -> new RuntimeException("Guest not found"));
-
 
         QRcode qRcode = new QRcode();
         qRcode.setActive(true);
@@ -56,26 +53,29 @@ public class QRcodeService {
     }
 
     @Transactional
-    public AccessDto enterWithQRcode(UUID uuid){
-        QRcode qRcode = qrCodeRepository.findById(uuid)
+    public AccessDto enterWithQRcode(UUID uuid) {
+        QRcode qrCode = qrCodeRepository.findById(uuid)
                 .orElseThrow(() -> new RuntimeException("QR not found"));
-        if (!qRcode.isActive()){
+
+        int updatedRows = qrCodeRepository.deactivateIfActive(uuid);
+
+        if (updatedRows == 0) {
             throw new RuntimeException("QR is inactive");
         }
-        Guest guest = qRcode.getGuest();
-        qRcode.setActive(false);
-        QRcodeDto newQRcode = createQR(guest.getId());
+
+        Guest guest = qrCode.getGuest();
+
+        QRcode newQRcode = new QRcode();
+        newQRcode.setActive(true);
+        newQRcode.setCreated_at(LocalDateTime.now());
+        newQRcode.setGuest(guest);
+
+        QRcode savedQRcode = qrCodeRepository.save(newQRcode);
+
         return new AccessDto(
                 guest.getId(),
                 guest.getName(),
-                newQRcode.id()
+                savedQRcode.getId()
         );
-    }
-
-    public void deleteQR(UUID uuid){
-        if (!qrCodeRepository.existsById(uuid)) {
-            throw new RuntimeException("QR code not found");
-        }
-        qrCodeRepository.deleteById(uuid);
     }
 }

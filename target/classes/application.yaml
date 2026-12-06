@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/private_club
-    username: club_user
-    password: club_password
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/private_club}
+    username: ${SPRING_DATASOURCE_USERNAME:club_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:club_password}
     driver-class-name: org.postgresql.Driver
 
   liquibase:
@@ -11,6 +11,3 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
-      logging:
-        level:
-          liquibase: DEBUG

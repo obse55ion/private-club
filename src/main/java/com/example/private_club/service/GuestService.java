@@ -1,14 +1,13 @@
 package com.example.private_club.service;
 
 
-import com.example.private_club.dto.CreateGuestRequest;
-import com.example.private_club.dto.GuestDto;
-import com.example.private_club.dto.UpdateGuestRequest;
+import com.example.private_club.dto.guest.CreateGuestRequest;
+import com.example.private_club.dto.guest.GuestDto;
+import com.example.private_club.dto.guest.UpdateGuestRequest;
 import com.example.private_club.entity.Guest;
 import com.example.private_club.mapper.GuestMapper;
 import com.example.private_club.repository.GuestRepository;
 import com.example.private_club.repository.QRcodeRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -17,12 +16,13 @@ import org.springframework.stereotype.Service;
 public class GuestService {
 
     private final GuestRepository guestRepository;
-    private final QRcodeRepository qRcodeRepository;
     private final GuestMapper guestMapper;
 
 
     public GuestDto findById(Long id) {
-        Guest guest = new Guest();
+        Guest guest = guestRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Guest not found"));
+
         return guestMapper.toDto(guest);
     }
 
@@ -47,6 +47,10 @@ public class GuestService {
 
 
     public void deleteGuest(Long id) {
+        if (!guestRepository.existsById(id)) {
+            throw new RuntimeException("Guest not found");
+        }
+
         guestRepository.deleteById(id);
     }
 

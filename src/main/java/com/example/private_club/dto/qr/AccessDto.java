@@ -1,4 +1,4 @@
-package com.example.private_club.dto;
+package com.example.private_club.dto.qr;
 
 import java.util.UUID;
 

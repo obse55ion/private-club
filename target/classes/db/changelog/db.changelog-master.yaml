@@ -7,3 +7,12 @@ databaseChangeLog:
             path: changes/001-create-tables.sql
             relativeToChangelogFile: true
             splitStatements: true
+
+  - changeSet:
+      id: 002-insert-initial-data
+      author: developer
+      changes:
+        - sqlFile:
+            path: changes/002-insert-initial-data.sql
+            relativeToChangelogFile: true
+            splitStatements: true

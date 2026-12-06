@@ -1,7 +1,7 @@
 package com.example.private_club.controller;
 
-import com.example.private_club.dto.AccessDto;
-import com.example.private_club.dto.QRcodeDto;
+import com.example.private_club.dto.qr.AccessDto;
+import com.example.private_club.dto.qr.QRcodeDto;
 import com.example.private_club.service.QRcodeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -31,9 +31,5 @@ public class QRcodeController {
         return qrCodeService.findAllByGuestId(guestId);
     }
 
-    @DeleteMapping
-    public void deleteQR(@PathVariable UUID uuid) {
-        qrCodeService.deleteQR(uuid);
-    }
 
 }

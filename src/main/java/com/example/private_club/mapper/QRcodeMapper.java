@@ -1,7 +1,7 @@
 package com.example.private_club.mapper;
 
-import com.example.private_club.dto.GuestDto;
-import com.example.private_club.dto.QRcodeDto;
+import com.example.private_club.dto.guest.GuestDto;
+import com.example.private_club.dto.qr.QRcodeDto;
 import com.example.private_club.entity.QRcode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

@@ -1,8 +1,8 @@
 package com.example.private_club.controller;
 
-import com.example.private_club.dto.CreateGuestRequest;
-import com.example.private_club.dto.GuestDto;
-import com.example.private_club.dto.UpdateGuestRequest;
+import com.example.private_club.dto.guest.CreateGuestRequest;
+import com.example.private_club.dto.guest.GuestDto;
+import com.example.private_club.dto.guest.UpdateGuestRequest;
 import com.example.private_club.service.GuestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
