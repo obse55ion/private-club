@@ -9,7 +9,9 @@ import com.example.private_club.repository.GuestRepository;
 import com.example.private_club.repository.QRcodeRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -77,5 +79,16 @@ public class QRcodeService {
                 guest.getName(),
                 savedQRcode.getId()
         );
+    }
+
+    @Transactional
+    public void deleteQrCode(UUID id) {
+        qrCodeRepository.delete(findQrCode(id));
+    }
+
+    private QRcode findQrCode(UUID id) {
+        return qrCodeRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "QR code not found"));
     }
 }

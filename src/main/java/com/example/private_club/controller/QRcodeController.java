@@ -4,6 +4,7 @@ import com.example.private_club.dto.qr.AccessDto;
 import com.example.private_club.dto.qr.QRcodeDto;
 import com.example.private_club.service.QRcodeService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -29,6 +30,18 @@ public class QRcodeController {
     @GetMapping("/guest/{guestId}")
     public List<QRcodeDto> getAllByGuestId(@PathVariable Long guestId) {
         return qrCodeService.findAllByGuestId(guestId);
+    }
+
+    @GetMapping("/api/qr/{id}")
+    public QRcodeDto getQrCode(@PathVariable UUID id) {
+        return qrCodeService.getQrCodeById(id);
+    }
+
+
+    @DeleteMapping("/api/qr/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteQrCode(@PathVariable UUID id) {
+        qrCodeService.deleteQrCode(id);
     }
 
 

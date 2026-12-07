@@ -1,5 +1,6 @@
 package com.example.private_club.repository;
 
+import com.example.private_club.entity.Guest;
 import com.example.private_club.entity.QRcode;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -27,5 +28,13 @@ public interface QRcodeRepository extends JpaRepository<QRcode, UUID> {
             WHERE q.id = :uuid AND q.active = true
             """)
     int deactivateIfActive(@Param("uuid") UUID uuid);
+
+    @Modifying(clearAutomatically = true)
+    @Query("""
+        UPDATE QRcode q
+        SET q.guest = :guest
+        WHERE q.id = :id
+        """)
+    int updateGuest(@Param("id") UUID id, @Param("guest") Guest guest);
 
 }
