@@ -1,154 +1,119 @@
+package com.example.private_club.controller;
 
-package com.example.private_club.service;
-
-import com.example.private_club.dto.qr.AccessDto;
 import com.example.private_club.entity.Guest;
 import com.example.private_club.entity.QRcode;
+import com.example.private_club.mapper.GuestMapper;
 import com.example.private_club.mapper.QRcodeMapper;
 import com.example.private_club.repository.GuestRepository;
 import com.example.private_club.repository.QRcodeRepository;
-
+import com.example.private_club.service.QRcodeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ExtendWith(MockitoExtension.class)
-class QRcodeServiceTest {
+class QRcodeCrudTest {
 
-    @Mock
-    private QRcodeRepository qrCodeRepository;
+    private static final UUID QR_ID =
+            UUID.fromString("11111111-1111-4111-8111-111111111111");
+    private static final long GUEST_ID = 1L;
+    private static final String QR_PATH = "/api/qr/{id}";
 
-    @Mock
-    private GuestRepository guestRepository;
-
-    @Mock
-    private QRcodeMapper qrCodeMapper;
-
-    @InjectMocks
-    private QRcodeService qrCodeService;
-
-    private Guest guest;
-    private QRcode oldQRcode;
-    private UUID oldUUID;
+    private final GuestRepository guests = mock(GuestRepository.class);
+    private final QRcodeRepository codes = mock(QRcodeRepository.class);
+    private final Guest guest = new Guest();
+    private final QRcode code = new QRcode();
+    private MockMvc mvc;
 
     @BeforeEach
     void setUp() {
-        guest = new Guest();
-        guest.setId(1L);
-        guest.setName("Иван Иванов");
+        guest.setId(GUEST_ID);
+        guest.setName("Иванов Иван Иванович");
 
-        oldUUID = UUID.randomUUID();
+        code.setId(QR_ID);
+        code.setGuest(guest);
+        code.setActive(true);
+        code.setCreated_at(LocalDateTime.of(2026, 1, 1, 12, 0));
 
-        oldQRcode = new QRcode();
-        oldQRcode.setActive(true);
-        oldQRcode.setGuest(guest);
+        QRcodeMapper mapper = new QRcodeMapper(new GuestMapper());
+        QRcodeService service = new QRcodeService(codes, guests, mapper);
+        mvc = MockMvcBuilders.standaloneSetup(new QRcodeController(service)).build();
     }
 
     @Test
-    void enterWithQRcode_shouldCreateNewQRcode() {
-        UUID newUUID = UUID.randomUUID();
+    void createsActiveCodeForGuest() throws Exception {
+        when(guests.findById(GUEST_ID)).thenReturn(Optional.of(guest));
+        when(codes.save(any(QRcode.class))).thenAnswer(call -> {
+            QRcode created = call.getArgument(0);
+            assertSame(guest, created.getGuest());
+            assertTrue(created.isActive());
+            assertNotNull(created.getCreated_at());
+            created.setId(QR_ID);
+            return created;
+        });
 
-        when(qrCodeRepository.findById(oldUUID))
-                .thenReturn(Optional.of(oldQRcode));
-
-        when(qrCodeRepository.deactivateIfActive(oldUUID))
-                .thenReturn(1);
-
-        when(qrCodeRepository.save(any(QRcode.class)))
-                .thenAnswer(invocation -> {
-                    QRcode qrCode = invocation.getArgument(0);
-
-                    qrCode.setId(newUUID);
-
-                    return qrCode;
-                });
-
-        AccessDto result = qrCodeService.enterWithQRcode(oldUUID);
-
-        assertNotNull(result);
-        assertEquals(guest.getId(), result.guestId());
-        assertEquals(guest.getName(), result.guestName());
-        assertEquals(newUUID, result.newQRcode());
-
-        verify(qrCodeRepository).deactivateIfActive(oldUUID);
-
-        verify(qrCodeRepository).save(any(QRcode.class));
-
-        verify(qrCodeRepository).save(argThat(qrCode ->
-                qrCode.isActive()
-                        && qrCode.getGuest().equals(guest)
-        ));
+        mvc.perform(post("/")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(QR_ID.toString()))
+                .andExpect(jsonPath("$.guestId").value(1))
+                .andExpect(jsonPath("$.active").value(true));
     }
 
     @Test
-    void enterWithQRcode_shouldThrowExceptionWhenQRNotFound() {
-        when(qrCodeRepository.findById(oldUUID))
-                .thenReturn(Optional.empty());
+    void listsCodesForGuest() throws Exception {
+        when(codes.findAllByGuestId(GUEST_ID)).thenReturn(List.of(code));
 
-        assertThrows(
-                RuntimeException.class,
-                () -> qrCodeService.enterWithQRcode(oldUUID)
-        );
-
-        verify(qrCodeRepository, never())
-                .deactivateIfActive(any());
-
-        verify(qrCodeRepository, never())
-                .save(any(QRcode.class));
+        mvc.perform(get("/guest/{guestId}", GUEST_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].id").value(QR_ID.toString()));
     }
 
     @Test
-    void enterWithQRcode_shouldThrowExceptionWhenQRInactive() {
-        when(qrCodeRepository.findById(oldUUID))
-                .thenReturn(Optional.of(oldQRcode));
+    void readsCodeByUuid() throws Exception {
+        when(codes.findById(QR_ID)).thenReturn(Optional.of(code));
 
-        when(qrCodeRepository.deactivateIfActive(oldUUID))
-                .thenReturn(0);
-
-        assertThrows(
-                RuntimeException.class,
-                () -> qrCodeService.enterWithQRcode(oldUUID)
-        );
-
-        verify(qrCodeRepository, never())
-                .save(any(QRcode.class));
+        mvc.perform(get(QR_PATH, QR_ID))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(QR_ID.toString()))
+                .andExpect(jsonPath("$.guestId").value(1))
+                .andExpect(jsonPath("$.active").value(true));
     }
 
     @Test
-    void enterWithQRcode_shouldRejectSecondRequest() {
-        when(qrCodeRepository.findById(oldUUID))
-                .thenReturn(Optional.of(oldQRcode));
+    void deletesCodeAndReturnsNoContent() throws Exception {
+        when(codes.findById(QR_ID)).thenReturn(Optional.of(code));
 
-        when(qrCodeRepository.deactivateIfActive(oldUUID))
-                .thenReturn(1, 0);
+        mvc.perform(delete(QR_PATH, QR_ID))
+                .andExpect(status().isNoContent())
+                .andExpect(content().string(""));
 
-        when(qrCodeRepository.save(any(QRcode.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+        verify(codes).delete(code);
+    }
 
-        assertDoesNotThrow(
-                () -> qrCodeService.enterWithQRcode(oldUUID)
-        );
+    @Test
+    void returnsNotFoundWhenDeletingUnknownCode() throws Exception {
+        when(codes.findById(QR_ID)).thenReturn(Optional.empty());
 
-        assertThrows(
-                RuntimeException.class,
-                () -> qrCodeService.enterWithQRcode(oldUUID)
-        );
+        mvc.perform(delete(QR_PATH, QR_ID))
+                .andExpect(status().isNotFound());
 
-        verify(qrCodeRepository, times(1))
-                .save(any(QRcode.class));
-
-        verify(qrCodeRepository, times(2))
-                .deactivateIfActive(oldUUID);
+        verify(codes, never()).delete(any(QRcode.class));
     }
 }
