@@ -17,12 +17,4 @@ public interface GuestRepository extends JpaRepository<Guest, Long> {
     @Query("select g from Guest g where g.id = :id")
     Optional<Guest> findByIdForUpdate(@Param("id") Long id);
 
-    @Query("""
-                SELECT g
-                FROM Guest g
-                LEFT JOIN FETCH g.qrCodes
-                WHERE g.id = :id
-            """)
-    Optional<Guest> findByIdWithQrCodes(@Param("id") Long id);
-
 }

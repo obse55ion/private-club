@@ -58,7 +58,7 @@ public class QRcodeService {
 
     public QRcodeDto getQrCodeById(UUID id) {
         QRcode qrCode = qrCodeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("QR code not found"));
+                .orElseThrow(() -> new QrCodeNotFoundException("QR code not found"));
 
         return qrCodeMapper.toDto(qrCode);
     }
@@ -66,7 +66,7 @@ public class QRcodeService {
     @Transactional
     public AccessDto enterWithQRcode(UUID token) {
         QRcode qrCode = qrCodeRepository.findByToken(token)
-                .orElseThrow(() -> new RuntimeException("QR not found"));
+                .orElseThrow(() -> new QrCodeNotFoundException("QR not found"));
 
         Guest guest = lockGuest(qrCode.getGuest().getId());
         int updatedRows = qrCodeRepository.deactivateIfActive(token);
@@ -78,6 +78,7 @@ public class QRcodeService {
         QRcode savedQRcode = issueCode(guest);
         return new AccessDto(
                 savedQRcode.getToken(),
+                guest.getName(),
                 guest.getId()
         );
     }

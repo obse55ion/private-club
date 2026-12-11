@@ -15,11 +15,7 @@ import java.util.UUID;
 @Repository
 public interface QRcodeRepository extends JpaRepository<QRcode, UUID> {
 
-    Optional<QRcode> findByIdAndActive(UUID id, boolean active);
-
     List<QRcode> findAllByGuestId(Long guestId);
-
-    Optional<QRcode> findByGuestIdAndActive(Long guestId, boolean active);
 
     @Query("select q.guest.id from QRcode q where q.id = :id")
     Optional<Long> findGuestIdByCodeId(@Param("id") UUID id);
@@ -38,12 +34,5 @@ public interface QRcodeRepository extends JpaRepository<QRcode, UUID> {
             """)
     int deactivateIfActive(@Param("token") UUID token);
 
-    @Modifying(clearAutomatically = true)
-    @Query("""
-        UPDATE QRcode q
-        SET q.guest = :guest
-        WHERE q.id = :id
-        """)
-    int updateGuest(@Param("id") UUID id, @Param("guest") Guest guest);
 
 }

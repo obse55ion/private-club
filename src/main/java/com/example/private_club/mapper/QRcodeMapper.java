@@ -25,6 +25,7 @@ public class QRcodeMapper {
                 qrCode.isActive(),
                 qrCode.getCreated_At(),
                 qrCode.getGuest().getId()
+
         );
     }
 }
