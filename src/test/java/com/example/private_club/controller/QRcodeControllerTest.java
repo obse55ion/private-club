@@ -47,7 +47,7 @@ class QRcodeCrudTest {
         code.setId(QR_ID);
         code.setGuest(guest);
         code.setActive(true);
-        code.setCreated_at(LocalDateTime.of(2026, 1, 1, 12, 0));
+        code.setCreated_At(LocalDateTime.of(2026, 1, 1, 12, 0));
 
         QRcodeMapper mapper = new QRcodeMapper(new GuestMapper());
         QRcodeService service = new QRcodeService(codes, guests, mapper);
@@ -56,30 +56,34 @@ class QRcodeCrudTest {
 
     @Test
     void createsActiveCodeForGuest() throws Exception {
-        when(guests.findById(GUEST_ID)).thenReturn(Optional.of(guest));
+        when(guests.findByIdForUpdate(GUEST_ID)).thenReturn(Optional.of(guest));
         when(codes.save(any(QRcode.class))).thenAnswer(call -> {
             QRcode created = call.getArgument(0);
             assertSame(guest, created.getGuest());
             assertTrue(created.isActive());
-            assertNotNull(created.getCreated_at());
+            assertNotNull(created.getCreated_At());
             created.setId(QR_ID);
             return created;
         });
 
-        mvc.perform(post("/")
+        mvc.perform(post("/api/qr")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("1"))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(QR_ID.toString()))
                 .andExpect(jsonPath("$.guestId").value(1))
                 .andExpect(jsonPath("$.active").value(true));
+
+        var order = inOrder(codes);
+        order.verify(codes).deactivateAllByGuestId(GUEST_ID);
+        order.verify(codes).save(any(QRcode.class));
     }
 
     @Test
     void listsCodesForGuest() throws Exception {
         when(codes.findAllByGuestId(GUEST_ID)).thenReturn(List.of(code));
 
-        mvc.perform(get("/guest/{guestId}", GUEST_ID))
+        mvc.perform(get("/api/qr/guest/{guestId}", GUEST_ID))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(QR_ID.toString()));

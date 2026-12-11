@@ -3,7 +3,7 @@ package com.example.private_club.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.util.ArrayList;
@@ -13,7 +13,7 @@ import java.util.List;
 @Table(name = "guest")
 @Getter
 @Setter
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class Guest {
 
 

@@ -6,9 +6,10 @@ WITH new_guests AS (
     ('Сидорова Анна Сергеевна')
     RETURNING id, name
 )
-INSERT INTO qr_code (id, active, created_at, guest_id)
+INSERT INTO qr_code (id, token, active, created_at, guest_id)
 SELECT
     seed.qr_id,
+    gen_random_uuid(),
     TRUE,
     CURRENT_TIMESTAMP,
     guest.id

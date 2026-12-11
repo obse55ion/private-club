@@ -3,7 +3,7 @@ package com.example.private_club.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -13,7 +13,7 @@ import java.util.UUID;
 @Table(name = "qr_code")
 @Getter
 @Setter
-@RequiredArgsConstructor
+@NoArgsConstructor
 public class QRcode {
 
     @Id
@@ -21,10 +21,13 @@ public class QRcode {
     private UUID id;
 
     @Column(name = "active", nullable = false)
-    private boolean isActive;
+    private boolean active;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime created_at;
+    private LocalDateTime created_At;
+
+    @Column(nullable = false, unique = true)
+    private UUID token;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "guest_id", nullable = false)

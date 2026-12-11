@@ -21,13 +21,22 @@ public interface QRcodeRepository extends JpaRepository<QRcode, UUID> {
 
     Optional<QRcode> findByGuestIdAndActive(Long guestId, boolean active);
 
+    @Query("select q.guest.id from QRcode q where q.id = :id")
+    Optional<Long> findGuestIdByCodeId(@Param("id") UUID id);
+
+    Optional<QRcode> findByToken(UUID token);
+
+    @Modifying
+    @Query("update QRcode q set q.active = false where q.guest.id = :guestId and q.active = true")
+    int deactivateAllByGuestId(@Param("guestId") Long guestId);
+
     @Modifying
     @Query("""
             UPDATE QRcode q
             SET q.active = false
-            WHERE q.id = :uuid AND q.active = true
+            WHERE q.token = :token AND q.active = true
             """)
-    int deactivateIfActive(@Param("uuid") UUID uuid);
+    int deactivateIfActive(@Param("token") UUID token);
 
     @Modifying(clearAutomatically = true)
     @Query("""

@@ -9,6 +9,7 @@ import com.example.private_club.mapper.GuestMapper;
 import com.example.private_club.repository.GuestRepository;
 import com.example.private_club.repository.QRcodeRepository;
 import lombok.RequiredArgsConstructor;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -18,6 +19,12 @@ public class GuestService {
     private final GuestRepository guestRepository;
     private final GuestMapper guestMapper;
 
+
+    public List<GuestDto> findAll() {
+        return guestRepository.findAll().stream()
+                .map(guestMapper::toDto)
+                .toList();
+    }
 
     public GuestDto findById(Long id) {
         Guest guest = guestRepository.findById(id)

@@ -6,6 +6,7 @@ CREATE TABLE guest (
 
 CREATE TABLE qr_code (
     id UUID PRIMARY KEY,
+    token UUID NOT NULL UNIQUE,
     active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL,
     guest_id BIGINT NOT NULL,
@@ -15,5 +16,9 @@ CREATE TABLE qr_code (
     REFERENCES guest(id)
 );
 
+
 CREATE INDEX idx_qr_code_guest_id
 ON qr_code(guest_id);
+
+CREATE UNIQUE INDEX uq_active_qr_per_guest
+ON qr_code(guest_id) WHERE active;

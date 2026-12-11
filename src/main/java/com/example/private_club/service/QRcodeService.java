@@ -4,14 +4,15 @@ import com.example.private_club.dto.qr.AccessDto;
 import com.example.private_club.dto.qr.QRcodeDto;
 import com.example.private_club.entity.Guest;
 import com.example.private_club.entity.QRcode;
+import com.example.private_club.exception.GuestNotFoundException;
+import com.example.private_club.exception.QrCodeNotFoundException;
+import com.example.private_club.exception.QrInactiveException;
 import com.example.private_club.mapper.QRcodeMapper;
 import com.example.private_club.repository.GuestRepository;
 import com.example.private_club.repository.QRcodeRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,18 +29,26 @@ public class QRcodeService {
 
     @Transactional
     public QRcodeDto createQR(Long guestId) {
-        Guest guest = guestRepository.findById(guestId)
-                .orElseThrow(() -> new RuntimeException("Guest not found"));
-
-        QRcode qRcode = new QRcode();
-        qRcode.setActive(true);
-        qRcode.setCreated_at(LocalDateTime.now());
-        qRcode.setGuest(guest);
-
-        return qrCodeMapper.toDto(qrCodeRepository.save(qRcode));
+        Guest guest = lockGuest(guestId);
+        qrCodeRepository.deactivateAllByGuestId(guestId);
+        return qrCodeMapper.toDto(issueCode(guest));
     }
 
-    public List<QRcodeDto> findAllByGuestId(Long guestId){
+    private Guest lockGuest(Long guestId) {
+        return guestRepository.findByIdForUpdate(guestId)
+                .orElseThrow(() -> new GuestNotFoundException("Guest not found"));
+    }
+
+    private QRcode issueCode(Guest guest) {
+        QRcode code = new QRcode();
+        code.setActive(true);
+        code.setCreated_At(LocalDateTime.now());
+        code.setGuest(guest);
+        code.setToken(UUID.randomUUID());
+        return qrCodeRepository.save(code);
+    }
+
+    public List<QRcodeDto> findAllByGuestId(Long guestId) {
         List<QRcode> qrCodes = qrCodeRepository.findAllByGuestId(guestId);
 
         return qrCodes.stream()
@@ -47,7 +56,7 @@ public class QRcodeService {
                 .toList();
     }
 
-    public QRcodeDto getQrCodeById(UUID id){
+    public QRcodeDto getQrCodeById(UUID id) {
         QRcode qrCode = qrCodeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("QR code not found"));
 
@@ -55,30 +64,36 @@ public class QRcodeService {
     }
 
     @Transactional
-    public AccessDto enterWithQRcode(UUID uuid) {
-        QRcode qrCode = qrCodeRepository.findById(uuid)
+    public AccessDto enterWithQRcode(UUID token) {
+        QRcode qrCode = qrCodeRepository.findByToken(token)
                 .orElseThrow(() -> new RuntimeException("QR not found"));
 
-        int updatedRows = qrCodeRepository.deactivateIfActive(uuid);
+        Guest guest = lockGuest(qrCode.getGuest().getId());
+        int updatedRows = qrCodeRepository.deactivateIfActive(token);
 
         if (updatedRows == 0) {
-            throw new RuntimeException("QR is inactive");
+            throw new QrInactiveException("QR is inactive");
         }
 
-        Guest guest = qrCode.getGuest();
-
-        QRcode newQRcode = new QRcode();
-        newQRcode.setActive(true);
-        newQRcode.setCreated_at(LocalDateTime.now());
-        newQRcode.setGuest(guest);
-
-        QRcode savedQRcode = qrCodeRepository.save(newQRcode);
-
+        QRcode savedQRcode = issueCode(guest);
         return new AccessDto(
-                guest.getId(),
-                guest.getName(),
-                savedQRcode.getId()
+                savedQRcode.getToken(),
+                guest.getId()
         );
+    }
+
+    @Transactional
+    public QRcodeDto updateQrCode(UUID id, boolean active) {
+        Long guestId = qrCodeRepository.findGuestIdByCodeId(id)
+                .orElseThrow(() -> new QrCodeNotFoundException("QR not found"));
+        lockGuest(guestId);
+        QRcode code = findQrCode(id);
+        if (active && !code.isActive()) {
+            qrCodeRepository.deactivateAllByGuestId(guestId);
+            code.setToken(UUID.randomUUID());
+        }
+        code.setActive(active);
+        return qrCodeMapper.toDto(code);
     }
 
     @Transactional
@@ -86,9 +101,9 @@ public class QRcodeService {
         qrCodeRepository.delete(findQrCode(id));
     }
 
+    @Transactional(readOnly = true)
     private QRcode findQrCode(UUID id) {
         return qrCodeRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "QR code not found"));
+                .orElseThrow(() -> new QrCodeNotFoundException("QR not found"));
     }
 }

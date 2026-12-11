@@ -7,7 +7,7 @@ WORKDIR /build
 COPY pom.xml .
 COPY src ./src
 
-RUN mvn clean package -DskipTests
+RUN mvn clean package
 
 # Stage 2: Extract Spring Boot layers
 FROM bellsoft/liberica-openjre-alpine:27-cds AS layers
