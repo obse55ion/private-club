@@ -18,8 +18,6 @@ public class QrCodeMapper {
             return null;
         }
 
-        GuestDto guestDto = guestMapper.toDto(qrCode.getGuest());
-
         return new QrCodeDto(
                 qrCode.getId(),
                 qrCode.isActive(),

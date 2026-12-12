@@ -34,7 +34,7 @@ public class QrCodeController {
 
     @GetMapping("/guest/{guestId}")
     public List<QrCodeDto> getAllByGuestId(@PathVariable @Positive Long guestId) {
-        return qrCodeService.findAllByGuestId(guestId);
+        return qrCodeService.findByGuestId(guestId);
     }
 
     @GetMapping("/{id}")

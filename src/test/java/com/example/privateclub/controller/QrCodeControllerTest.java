@@ -81,7 +81,7 @@ class QrCodeControllerTest {
 
     @Test
     void listsCodesForGuest() throws Exception {
-        when(codes.findAllByGuestId(GUEST_ID)).thenReturn(List.of(code));
+        when(codes.findByGuestId(GUEST_ID)).thenReturn(List.of(code));
 
         mvc.perform(get("/api/qr/guest/{guestId}", GUEST_ID))
                 .andExpect(status().isOk())

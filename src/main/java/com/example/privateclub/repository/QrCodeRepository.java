@@ -14,7 +14,7 @@ import java.util.UUID;
 @Repository
 public interface QrCodeRepository extends JpaRepository<QrCode, UUID> {
 
-    List<QrCode> findAllByGuestId(Long guestId);
+    List<QrCode> findByGuestId(Long guestId);
 
     @Query("select q.guest.id from QrCode q where q.id = :id")
     Optional<Long> findGuestIdByCodeId(@Param("id") UUID id);
