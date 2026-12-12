@@ -6,8 +6,8 @@ build/
 .kotlin
 
 ### IntelliJ IDEA ###
-.idea
-/target
+.idea/
+target/
 *.iws
 *.iml
 *.ipr
@@ -26,7 +26,6 @@ out/
 bin/
 !**/src/main/**/bin/
 !**/src/test/**/bin/
-
 
 ### NetBeans ###
 /nbproject/private/
