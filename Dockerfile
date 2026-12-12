@@ -1,6 +1,6 @@
 
 # Stage 1: Build Spring Boot application
-FROM maven:3.10.2-eclipse-temurin-27 AS build
+FROM maven:3.10.2-eclipse-temurin-25 AS build
 
 WORKDIR /build
 
