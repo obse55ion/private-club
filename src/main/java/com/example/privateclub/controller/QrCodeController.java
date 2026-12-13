@@ -15,7 +15,7 @@ import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping({"/api/qr"})
+@RequestMapping("/api/qr")
 public class QrCodeController {
 
     private final QrCodeService qrCodeService;

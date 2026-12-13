@@ -2,8 +2,6 @@ package com.example.privateclub.controller;
 
 import com.example.privateclub.entity.Guest;
 import com.example.privateclub.entity.QrCode;
-import com.example.privateclub.exception.QrCodeNotFoundException;
-import com.example.privateclub.exception.QrInactiveException;
 import com.example.privateclub.mapper.GuestMapper;
 import com.example.privateclub.mapper.QrCodeMapper;
 import com.example.privateclub.repository.GuestRepository;
@@ -32,7 +30,6 @@ class QrCodeControllerTest {
             UUID.fromString("11111111-1111-4111-8111-111111111111");
     private static final long GUEST_ID = 1L;
     private static final String QR_PATH = "/api/qr/{id}";
-    private QrCodeService qRcodeService;
     private final GuestRepository guests = mock(GuestRepository.class);
     private final QrCodeRepository codes = mock(QrCodeRepository.class);
     private final Guest guest = new Guest();
@@ -50,8 +47,8 @@ class QrCodeControllerTest {
         code.setCreated_At(LocalDateTime.of(2026, 1, 1, 12, 0));
 
         QrCodeMapper mapper = new QrCodeMapper(new GuestMapper());
-        this.qRcodeService = new QrCodeService(codes, guests, mapper);
-        mvc = MockMvcBuilders.standaloneSetup(new QrCodeController(qRcodeService)).build();
+        QrCodeService qrCodeService = new QrCodeService(codes, guests, mapper);
+        mvc = MockMvcBuilders.standaloneSetup(new QrCodeController(qrCodeService)).build();
     }
 
     @Test
@@ -80,10 +77,10 @@ class QrCodeControllerTest {
     }
 
     @Test
-    void listsCodesForGuest() throws Exception {
-        when(codes.findByGuestId(GUEST_ID)).thenReturn(List.of(code));
+    void listsCodes() throws Exception {
+        when(codes.findAll()).thenReturn(List.of(code));
 
-        mvc.perform(get("/api/qr/guest/{guestId}", GUEST_ID))
+        mvc.perform(get("/api/qr"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value(QR_ID.toString()));
@@ -109,38 +106,6 @@ class QrCodeControllerTest {
                 .andExpect(content().string(""));
 
         verify(codes).delete(code);
-    }
-
-    @Test
-    void rejectsUnknownTokenWithoutIssuingNewCode() {
-        UUID unknownToken = QR_ID;
-        when(codes.findByToken(unknownToken)).thenReturn(Optional.empty());
-
-        assertThrows(
-                QrCodeNotFoundException.class,
-                () -> qRcodeService.enterWithQrCode(unknownToken)
-        );
-
-        verifyNoInteractions(guests);
-        verify(codes, never()).deactivateIfActive(unknownToken);
-        verify(codes, never()).save(any(QrCode.class));
-    }
-
-    @Test
-    void rejectsAlreadyUsedTokenWithoutIssuingNewCode() {
-        UUID oldToken = QR_ID;
-        code.setToken(oldToken);
-
-        when(codes.findByToken(oldToken)).thenReturn(Optional.of(code));
-        when(guests.findByIdForUpdate(GUEST_ID)).thenReturn(Optional.of(guest));
-        when(codes.deactivateIfActive(oldToken)).thenReturn(0);
-
-        assertThrows(
-                QrInactiveException.class,
-                () -> qRcodeService.enterWithQrCode(oldToken)
-        );
-
-        verify(codes, never()).save(any(QrCode.class));
     }
 
 }

@@ -21,7 +21,7 @@ public class GuestController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteGuest(@PathVariable @Positive Long id) {
+    public void deleteGuest(@PathVariable @Valid Long id) {
         guestService.deleteGuest(id);
     }
 
@@ -42,13 +42,13 @@ public class GuestController {
         return guestService.findAll();
     }
 
-    @GetMapping
-    public GuestDto getGuestById(Long id){
+    @GetMapping(params = "id")
+    public GuestDto getGuestById(@RequestParam @Valid Long id) {
         return guestService.findById(id);
     }
 
     @GetMapping("/{id}")
-    public GuestDto getGuest(@PathVariable @Positive Long id) {
+    public GuestDto getGuest(@PathVariable @Valid Long id) {
         return guestService.findById(id);
     }
 
