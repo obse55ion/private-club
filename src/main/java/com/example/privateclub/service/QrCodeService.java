@@ -48,14 +48,6 @@ public class QrCodeService {
         return qrCodeRepository.save(code);
     }
 
-    @Transactional
-    public List<QrCodeDto> findByGuestId(Long guestId) {
-        List<QrCode> qrCodes = qrCodeRepository.findByGuestId(guestId);
-
-        return qrCodes.stream()
-                .map(qrCodeMapper::toDto)
-                .toList();
-    }
 
     @Transactional
     public QrCodeDto getQrCodeById(UUID id) {
@@ -63,6 +55,13 @@ public class QrCodeService {
                 .orElseThrow(() -> new QrCodeNotFoundException("QR not found"));
 
         return qrCodeMapper.toDto(qrCode);
+    }
+
+    public List<QrCodeDto> getAllQrCode(){
+         return qrCodeRepository.findAll()
+                 .stream()
+                 .map(qrCodeMapper::toDto)
+                 .toList();
     }
 
     @Transactional
@@ -108,4 +107,5 @@ public class QrCodeService {
         return qrCodeRepository.findById(id)
                 .orElseThrow(() -> new QrCodeNotFoundException("QR not found"));
     }
+
 }

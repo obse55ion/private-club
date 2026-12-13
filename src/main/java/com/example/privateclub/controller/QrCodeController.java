@@ -31,16 +31,17 @@ public class QrCodeController {
         return qrCodeService.enterWithQrCode(uuid);
     }
 
-
-    @GetMapping("/guest/{guestId}")
-    public List<QrCodeDto> getAllByGuestId(@PathVariable @Positive Long guestId) {
-        return qrCodeService.findByGuestId(guestId);
+    @GetMapping
+    public List<QrCodeDto> getAllQrCode(){
+        return qrCodeService.getAllQrCode();
     }
 
     @GetMapping("/{id}")
     public QrCodeDto getQrCode(@PathVariable UUID id) {
         return qrCodeService.getQrCodeById(id);
     }
+
+
 
 
     @PutMapping("/{id}")

@@ -38,8 +38,13 @@ public class GuestController {
     }
 
     @GetMapping
-    public List<GuestDto> getGuests() {
+    public List<GuestDto> getAllGuests() {
         return guestService.findAll();
+    }
+
+    @GetMapping
+    public GuestDto getGuestById(Long id){
+        return guestService.findById(id);
     }
 
     @GetMapping("/{id}")
