@@ -22,17 +22,17 @@ public class QrCodeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public QrCodeDto createQR(@RequestBody @Valid Long guestId) {
+    public QrCodeDto createQR(@RequestBody Long guestId) {
         return qrCodeService.createQR(guestId);
     }
 
     @PostMapping("/enter")
-    public AccessDto enterWithQrCode(@RequestBody UUID uuid) {
+    public AccessDto enterWithQrCode(@RequestBody @Valid UUID uuid) {
         return qrCodeService.enterWithQrCode(uuid);
     }
 
     @GetMapping
-    public List<QrCodeDto> getAllQrCode(){
+    public List<QrCodeDto> getAllQrCode() {
         return qrCodeService.getAllQrCode();
     }
 
@@ -41,12 +41,9 @@ public class QrCodeController {
         return qrCodeService.getQrCodeById(id);
     }
 
-
-
-
     @PutMapping("/{id}")
     public QrCodeDto updateQrCode(@PathVariable UUID id,
-                                  @Valid @RequestBody UpdateQrCodeRequest request) {
+                                  @RequestBody @Valid UpdateQrCodeRequest request) {
         return qrCodeService.updateQrCode(id, request.active());
     }
 

@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/guest")
+@RequestMapping("/api/guests")
 public class GuestController {
 
     private final GuestService guestService;
@@ -21,19 +21,19 @@ public class GuestController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteGuest(@PathVariable @Valid Long id) {
+    public void deleteGuest(@PathVariable Long id) {
         guestService.deleteGuest(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public GuestDto createGuest(@Valid @RequestBody CreateGuestRequest createGuestRequest) {
+    public GuestDto createGuest(@RequestBody @Valid CreateGuestRequest createGuestRequest) {
         return guestService.create(createGuestRequest);
 
     }
 
     @PutMapping("/{id}")
-    public GuestDto updateGuest(@PathVariable @Positive Long id, @Valid @RequestBody UpdateGuestRequest updateGuestRequest) {
+    public GuestDto updateGuest(@PathVariable Long id, @RequestBody UpdateGuestRequest updateGuestRequest) {
         return guestService.updateGuest(id, updateGuestRequest);
     }
 
@@ -42,13 +42,8 @@ public class GuestController {
         return guestService.findAll();
     }
 
-    @GetMapping(params = "id")
-    public GuestDto getGuestById(@RequestParam @Valid Long id) {
-        return guestService.findById(id);
-    }
-
     @GetMapping("/{id}")
-    public GuestDto getGuest(@PathVariable @Valid Long id) {
+    public GuestDto getGuest(@PathVariable Long id) {
         return guestService.findById(id);
     }
 
