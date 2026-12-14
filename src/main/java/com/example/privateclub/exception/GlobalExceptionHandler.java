@@ -27,7 +27,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(QrInactiveException.class)
     @ResponseStatus(HttpStatus.FORBIDDEN)
     public ErrorResponse QrCodeInactive(QrInactiveException e){
-        return new ErrorResponse(HttpStatus.FORBIDDEN.value(), e.getMessage());
+        return new ErrorResponse(HttpStatus.NOT_FOUND.value(), e.getMessage());
     }
 
 }

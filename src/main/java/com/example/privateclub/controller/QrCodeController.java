@@ -22,7 +22,7 @@ public class QrCodeController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public QrCodeDto createQR(@RequestBody Long guestId) {
+    public QrCodeDto createQR(@RequestBody @Valid Long guestId) {
         return qrCodeService.createQR(guestId);
     }
 

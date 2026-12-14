@@ -5,6 +5,7 @@ import com.example.privateclub.dto.guest.CreateGuestRequest;
 import com.example.privateclub.dto.guest.GuestDto;
 import com.example.privateclub.dto.guest.UpdateGuestRequest;
 import com.example.privateclub.entity.Guest;
+import com.example.privateclub.exception.GuestNotFoundException;
 import com.example.privateclub.mapper.GuestMapper;
 import com.example.privateclub.repository.GuestRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +30,7 @@ public class GuestService {
 
     public GuestDto findById(Long id) {
         Guest guest = guestRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Guest not found"));
+                .orElseThrow(() -> new GuestNotFoundException("Guest not found"));
 
         return guestMapper.toDto(guest);
     }
@@ -46,7 +47,7 @@ public class GuestService {
     public GuestDto updateGuest(Long id, UpdateGuestRequest request) {
 
         Guest guest = guestRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Guest not found"));
+                .orElseThrow(() -> new GuestNotFoundException("Guest not found"));
         guest.setName(request.name());
 
         Guest updatedGuest = guestRepository.save(guest);
@@ -56,7 +57,7 @@ public class GuestService {
 
     public void deleteGuest(Long id) {
         if (!guestRepository.existsById(id)) {
-            throw new RuntimeException("Guest not found");
+            throw new GuestNotFoundException("Guest not found");
         }
 
         guestRepository.deleteById(id);

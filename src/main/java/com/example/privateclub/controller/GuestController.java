@@ -33,7 +33,7 @@ public class GuestController {
     }
 
     @PutMapping("/{id}")
-    public GuestDto updateGuest(@PathVariable Long id, @RequestBody UpdateGuestRequest updateGuestRequest) {
+    public GuestDto updateGuest(@PathVariable Long id, @RequestBody @Valid UpdateGuestRequest updateGuestRequest) {
         return guestService.updateGuest(id, updateGuestRequest);
     }
 

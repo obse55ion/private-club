@@ -10,7 +10,7 @@ COPY src ./src
 RUN mvn clean package
 
 # Stage 2: Extract Spring Boot layers
-FROM bellsoft/liberica-openjre-alpine:27-cds AS layers
+FROM bellsoft/liberica-openjre-alpine:25-cds AS layers
 
 WORKDIR /application
 
@@ -20,7 +20,7 @@ RUN java -Djarmode=tools -jar application.jar \
     extract --layers --destination extracted
 
 # Stage 3: Runtime
-FROM bellsoft/liberica-openjre-alpine:27-cds
+FROM bellsoft/liberica-openjre-alpine:25-cds
 
 WORKDIR /application
 
