@@ -44,7 +44,7 @@ class QrCodeControllerTest {
         code.setId(QR_ID);
         code.setGuest(guest);
         code.setActive(true);
-        code.setCreated_At(LocalDateTime.of(2026, 1, 1, 12, 0));
+        code.setCreatedAt(LocalDateTime.of(2026, 1, 1, 12, 0));
 
         QrCodeMapper mapper = new QrCodeMapper(new GuestMapper());
         QrCodeService qrCodeService = new QrCodeService(codes, guests, mapper);
@@ -58,7 +58,7 @@ class QrCodeControllerTest {
             QrCode created = call.getArgument(0);
             assertSame(guest, created.getGuest());
             assertTrue(created.isActive());
-            assertNotNull(created.getCreated_At());
+            assertNotNull(created.getCreatedAt());
             created.setId(QR_ID);
             return created;
         });

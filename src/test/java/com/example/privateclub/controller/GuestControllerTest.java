@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class GuestControllerTest {
 
-    private static final String GUESTS_PATH = "/api/guest";
+    private static final String GUESTS_PATH = "/api/guests";
     private static final String GUEST_PATH = GUESTS_PATH + "/{id}";
     private static final long GUEST_ID = 42L;
 

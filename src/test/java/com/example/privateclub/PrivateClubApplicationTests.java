@@ -34,7 +34,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @EnabledIfEnvironmentVariable(named = "PRIVATE_CLUB_TEST_DB_URL", matches = "jdbc:postgresql:.+")
 class PrivateClubApplicationTests {
 
-    private static final String GUEST_PATH = "/api/guest";
+    private static final String GUEST_PATH = "/api/guests";
     private static final String QR_PATH = "/api/qr";
 
     @Autowired
