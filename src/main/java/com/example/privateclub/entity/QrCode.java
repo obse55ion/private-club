@@ -24,7 +24,7 @@ public class QrCode {
     private boolean active;
 
     @Column(name = "created_at", nullable = false)
-    private LocalDateTime created_At;
+    private LocalDateTime createdAt;
 
     @Column(nullable = false, unique = true)
     private UUID token;

@@ -21,7 +21,7 @@ public class QrCodeMapper {
         return new QrCodeDto(
                 qrCode.getId(),
                 qrCode.isActive(),
-                qrCode.getCreated_At(),
+                qrCode.getCreatedAt(),
                 qrCode.getGuest().getId()
 
         );
