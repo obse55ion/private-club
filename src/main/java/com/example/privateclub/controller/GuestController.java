@@ -37,7 +37,7 @@ public class GuestController {
         return guestService.updateGuest(id, updateGuestRequest);
     }
 
-    @GetMapping
+    @GetMapping("/all")
     public List<GuestDto> getAllGuests() {
         return guestService.findAll();
     }

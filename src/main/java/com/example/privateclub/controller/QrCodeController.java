@@ -31,7 +31,7 @@ public class QrCodeController {
         return qrCodeService.enterWithQrCode(uuid);
     }
 
-    @GetMapping
+    @GetMapping("/all")
     public List<QrCodeDto> getAllQrCode() {
         return qrCodeService.getAllQrCode();
     }
