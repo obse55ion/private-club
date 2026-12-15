@@ -6,9 +6,10 @@ import com.example.privateclub.dto.guest.UpdateGuestRequest;
 import com.example.privateclub.service.GuestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,7 +25,7 @@ public class GuestController {
         guestService.deleteGuest(id);
     }
 
-    @PostMapping
+    @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public GuestDto createGuest(@RequestBody @Valid CreateGuestRequest createGuestRequest) {
         return guestService.create(createGuestRequest);

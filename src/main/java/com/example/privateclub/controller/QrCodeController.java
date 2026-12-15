@@ -3,8 +3,8 @@ package com.example.privateclub.controller;
 import com.example.privateclub.dto.qr.AccessDto;
 import com.example.privateclub.dto.qr.CreateQrCodeRequest;
 import com.example.privateclub.dto.qr.QrCodeDto;
-import com.example.privateclub.service.QrCodeService;
 import com.example.privateclub.dto.qr.UpdateQrCodeRequest;
+import com.example.privateclub.service.QrCodeService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,9 +20,9 @@ public class QrCodeController {
 
     private final QrCodeService qrCodeService;
 
-    @PostMapping
+    @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
-    public QrCodeDto createQR(@RequestBody @Valid CreateQrCodeRequest createQrCodeRequest ) {
+    public QrCodeDto createQR(@RequestBody @Valid CreateQrCodeRequest createQrCodeRequest) {
         return qrCodeService.createQR(createQrCodeRequest.guestId());
     }
 
