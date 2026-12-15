@@ -42,7 +42,7 @@ public class QrCodeService {
     private QrCode issueCode(Guest guest) {
         QrCode code = new QrCode();
         code.setActive(true);
-        code.setCreated_At(LocalDateTime.now());
+        code.setCreatedAt(LocalDateTime.now());
         code.setGuest(guest);
         code.setToken(UUID.randomUUID());
         return qrCodeRepository.save(code);

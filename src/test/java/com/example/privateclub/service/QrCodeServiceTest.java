@@ -50,7 +50,7 @@ class QrCodeServiceTest {
         order.verify(codes).save(replacement.capture());
         assertThat(replacement.getValue().isActive()).isTrue();
         assertThat(replacement.getValue().getGuest()).isSameAs(guest);
-        assertThat(replacement.getValue().getCreated_At()).isNotNull();
+        assertThat(replacement.getValue().getCreatedAt()).isNotNull();
         assertThat(access.token()).isNotNull().isNotEqualTo(TOKEN);
         assertThat(access).isEqualTo(new AccessDto(replacement.getValue().getToken(), "Анна", GUEST_ID));
     }

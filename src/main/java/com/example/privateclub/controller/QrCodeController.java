@@ -27,7 +27,7 @@ public class QrCodeController {
     }
 
     @PostMapping("/enter")
-    public AccessDto enterWithQrCode(@RequestBody @Valid UUID uuid) {
+    public AccessDto enterWithQrCode(@RequestBody UUID uuid) {
         return qrCodeService.enterWithQrCode(uuid);
     }
 
