@@ -1,0 +1,34 @@
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: private-club-db
+    environment:
+      POSTGRES_DB: private_club
+      POSTGRES_USER: club_user
+      POSTGRES_PASSWORD: club_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U club_user -d private_club"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: private-club-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/private_club
+      SPRING_DATASOURCE_USERNAME: club_user
+      SPRING_DATASOURCE_PASSWORD: club_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
